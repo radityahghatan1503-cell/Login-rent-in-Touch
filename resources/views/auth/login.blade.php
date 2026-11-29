@@ -57,12 +57,5 @@
 
     <p class="switch">Belum punya akun? <a href="{{ route('register') }}">Daftar sekarang</a></p>
 
-    @if (app()->environment('local'))
-        <div class="demo-box">
-            Akun demo (setelah <code>php artisan db:seed</code>):<br>
-            Pelanggan: <code>andi@example.com</code> / <code>andi123</code><br>
-            Mitra: <code>admin1@example.com</code> / <code>adminmaju</code>, atau <code>staff1@example.com</code> / <code>staffmaju</code><br>
-            Admin: <code>superadmin@example.com</code> / <code>superadmin123</code>
-        </div>
-    @endif
+    
 @endsection
