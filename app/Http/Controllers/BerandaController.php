@@ -94,6 +94,9 @@ class BerandaController extends Controller
                     $tags[] = 'kursi7';
                 }
 
+                $total = $m->harga_per_hari * $lamaHari;
+                $dp = $m->nominalDp($total);
+
                 return [
                     'id' => $m->id_mobil,
                     'url' => route('mobil.detail', ['id' => $m->id_mobil, 'mulai' => $mulai, 'selesai' => $selesai]),
@@ -107,7 +110,9 @@ class BerandaController extends Controller
                         $m->kapasitas_penumpang . ' kursi',
                     ])),
                     'harga_fmt' => $rupiah($m->harga_per_hari),
-                    'total_fmt' => $rupiah($m->harga_per_hari * $lamaHari),
+                    'total_fmt' => $rupiah($total),
+                    'dp_persen' => $m->dp_persen,
+                    'dp_fmt' => $dp !== null ? $rupiah($dp) : null,
                     'tags' => implode(' ', $tags),
                     'layanan' => $layanan,
                 ];

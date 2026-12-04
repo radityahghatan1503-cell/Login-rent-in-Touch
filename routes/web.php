@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminMobilController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BookingController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\MobilController;
 use App\Http\Controllers\PemesananMitraController;
 use App\Http\Controllers\PengaturanMitraController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\RiwayatServiceController;
 use App\Http\Controllers\SupirController;
 use App\Http\Controllers\TenantAkunController;
 use App\Http\Controllers\TenantController;
@@ -62,7 +64,8 @@ Route::middleware('auth')->group(function () {
 
     // ---- Mitra (admin_rental & staff)
     Route::middleware('role:mitra')->prefix('mitra')->name('mitra.')->group(function () {
-        Route::resource('mobil', MobilController::class)->except('show');
+        Route::resource('mobil', MobilController::class);
+        Route::resource('mobil.service', RiwayatServiceController::class)->except(['index', 'show']);
         Route::resource('kategori', KategoriController::class)->except('show');
         Route::resource('supir', SupirController::class)->except('show');
 
@@ -77,6 +80,12 @@ Route::middleware('auth')->group(function () {
 
     // ---- Super admin
     Route::middleware('role:admin')->group(function () {
+        Route::prefix('admin')->name('admin.')->group(function () {
+            Route::get('mobil', [AdminMobilController::class, 'index'])->name('mobil.index');
+            Route::get('mobil/{mobil}', [AdminMobilController::class, 'show'])->whereNumber('mobil')->name('mobil.show');
+            Route::resource('mobil.service', RiwayatServiceController::class)->except(['index', 'show']);
+        });
+
         Route::resource('tenant', TenantController::class);
         Route::post('tenant/{tenant}/akun', [TenantAkunController::class, 'store'])->name('tenant.akun.store');
         Route::patch('tenant/{tenant}/akun/{user}', [TenantAkunController::class, 'toggle'])->name('tenant.akun.toggle');
