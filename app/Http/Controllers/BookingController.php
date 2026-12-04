@@ -42,10 +42,14 @@ class BookingController extends Controller
         // Sewa dengan supir: SIM pelanggan opsional. Sewa lepas kunci: SIM wajib.
         $lepasKunci = ! $request->filled('id_supir');
 
+        $diantar = $request->input('metode_pengambilan') === Pemesanan::DIANTAR;
+
         $rules = [
+            'metode_pengambilan' => ['required', Rule::in(array_keys(Pemesanan::METODE))],
             'tanggal_mulai' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'tanggal_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_mulai'],
-            'lokasi_jemput' => ['nullable', 'string', 'max:255'],
+            // Diantar: alamat pengantaran wajib. Ambil di rental: diisi otomatis dengan alamat rental.
+            'lokasi_jemput' => [Rule::requiredIf($diantar), 'nullable', 'string', 'max:255'],
             'lokasi_kembali' => ['nullable', 'string', 'max:255'],
             'id_supir' => ['nullable', 'integer'],
             'nama_lengkap' => ['required', 'string', 'max:100'],
@@ -62,6 +66,9 @@ class BookingController extends Controller
         $data = $request->validate($rules, [
             'tanggal_mulai.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
+            'metode_pengambilan.required' => 'Pilih metode pengambilan: ambil di rental atau diantar.',
+            'metode_pengambilan.in' => 'Metode pengambilan tidak valid.',
+            'lokasi_jemput.required' => 'Alamat pengantaran wajib diisi jika memilih diantar.',
             'no_sim.required' => 'Nomor SIM wajib diisi untuk sewa tanpa supir (lepas kunci).',
             'foto_ktp.required' => 'Silakan unggah foto atau scan KTP.',
             'foto_sim.required' => 'Foto atau scan SIM wajib diunggah untuk sewa tanpa supir (lepas kunci).',
@@ -156,6 +163,12 @@ class BookingController extends Controller
                     $tarifSupir = (float) $supir->tarif_per_hari;
                 }
 
+                // Ambil di rental: lokasi jemput = alamat rental, tanpa biaya antar.
+                // Diantar: alamat dari pelanggan + biaya antar tetap milik mitra (disalin sebagai snapshot).
+                $diantar = $data['metode_pengambilan'] === Pemesanan::DIANTAR;
+                $lokasiJemput = $diantar ? $data['lokasi_jemput'] : ($unit->tenant->alamat ?: null);
+                $biayaAntar = $diantar ? (float) $unit->tenant->biaya_antar : 0.0;
+
                 $pelanggan = Pelanggan::updateOrCreate(
                     [
                         'id_tenant' => $unit->id_tenant,
@@ -187,10 +200,13 @@ class BookingController extends Controller
                     'tanggal_pesan' => now(),
                     'tanggal_mulai' => $mulai,
                     'tanggal_selesai' => $selesai,
-                    'lokasi_jemput' => $data['lokasi_jemput'] ?? null,
+                    'metode_pengambilan' => $data['metode_pengambilan'],
+                    'lokasi_jemput' => $lokasiJemput,
                     'lokasi_kembali' => $data['lokasi_kembali'] ?? null,
+                    'biaya_antar' => $biayaAntar,
                     'lama_sewa_hari' => $lamaHari,
-                    'total_biaya' => ((float) $unit->harga_per_hari + $tarifSupir) * $lamaHari,
+                    // Biaya antar dikenakan sekali per pesanan, bukan per hari.
+                    'total_biaya' => ((float) $unit->harga_per_hari + $tarifSupir) * $lamaHari + $biayaAntar,
                     'status' => 'menunggu',
                 ]);
             });

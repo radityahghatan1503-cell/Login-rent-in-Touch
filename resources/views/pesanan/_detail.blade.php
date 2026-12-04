@@ -48,7 +48,8 @@
                 <dt>Mulai</dt><dd>{{ $F::tanggal($p->tanggal_mulai, true) }}</dd>
                 <dt>Selesai</dt><dd>{{ $F::tanggal($p->tanggal_selesai, true) }}</dd>
                 <dt>Lama sewa</dt><dd>{{ $p->lama_sewa_hari }} hari</dd>
-                <dt>Lokasi jemput</dt><dd>{{ $p->lokasi_jemput ?: '-' }}</dd>
+                <dt>Pengambilan</dt><dd>{{ \App\Models\Pemesanan::METODE[$p->metode_pengambilan] ?? '-' }}</dd>
+                <dt>{{ $p->metode_pengambilan === 'diantar' ? 'Alamat antar' : 'Lokasi jemput' }}</dt><dd>{{ $p->lokasi_jemput ?: '-' }}</dd>
                 <dt>Lokasi kembali</dt><dd>{{ $p->lokasi_kembali ?: '-' }}</dd>
             </dl>
         </div>
@@ -130,6 +131,9 @@
 
         <div class="card">
             <h2>Biaya</h2>
+            @if ($p->metode_pengambilan === 'diantar')
+                <div class="sum-row"><span>Biaya antar (termasuk dalam total)</span><span>{{ $p->biaya_antar > 0 ? $F::rupiah($p->biaya_antar) : 'Gratis' }}</span></div>
+            @endif
             <div class="sum-row"><span>Total biaya</span><span>{{ $F::rupiah($p->total_biaya) }}</span></div>
             <div class="sum-row"><span>Sudah dibayar (lunas)</span><span>{{ $F::rupiah($dibayar) }}</span></div>
             <div class="sum-row total"><span>Sisa</span><span>{{ $F::rupiah($sisa) }}</span></div>

@@ -20,6 +20,11 @@ class Tenant extends Model
         'email',
         'logo',
         'status',
+        'biaya_antar',
+    ];
+
+    protected $casts = [
+        'biaya_antar' => 'float',
     ];
 
     public function users()
