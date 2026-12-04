@@ -103,6 +103,7 @@ a { color: inherit; }
 .control input[type=password], .control input.has-toggle { padding-right: 76px; }
 .error-text { color: var(--danger); font-size: .85rem; margin-top: 6px; }
 .hint { color: var(--muted); font-size: .82rem; margin-top: 6px; }
+.req-mark { font-weight: 600; font-size: .85em; color: var(--muted); }
 
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 20px; flex-wrap: wrap; }
 .check { display: flex; align-items: center; gap: 8px; font-size: .92rem; }

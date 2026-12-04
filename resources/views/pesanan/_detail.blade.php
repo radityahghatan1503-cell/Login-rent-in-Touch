@@ -99,15 +99,20 @@
                 <h2>Pelanggan</h2>
                 <dl class="dl">
                     <dt>Nama</dt><dd>{{ $p->pelanggan->nama_lengkap }}</dd>
-                    <dt>NIK</dt><dd>{{ $p->pelanggan->nik }}</dd>
                     <dt>Telepon</dt><dd>{{ $p->pelanggan->telepon }}</dd>
                     <dt>No. SIM</dt><dd>{{ $p->pelanggan->no_sim ?: '-' }}</dd>
                     <dt>Alamat</dt><dd>{{ $p->pelanggan->alamat ?: '-' }}</dd>
                     <dt>Dokumen identitas</dt>
                     <dd>
-                        <a href="{{ route('mitra.pemesanan.dokumen', [$p->id_pemesanan, 'ktp']) }}" target="_blank" rel="noopener">Lihat KTP</a>
-                        ·
-                        <a href="{{ route('mitra.pemesanan.dokumen', [$p->id_pemesanan, 'sim']) }}" target="_blank" rel="noopener">Lihat SIM</a>
+                        @if ($p->pelanggan->foto_ktp)
+                            <a href="{{ route('mitra.pemesanan.dokumen', [$p->id_pemesanan, 'ktp']) }}" target="_blank" rel="noopener">Lihat KTP</a>
+                        @endif
+                        @if ($p->pelanggan->foto_ktp && $p->pelanggan->foto_sim) · @endif
+                        @if ($p->pelanggan->foto_sim)
+                            <a href="{{ route('mitra.pemesanan.dokumen', [$p->id_pemesanan, 'sim']) }}" target="_blank" rel="noopener">Lihat SIM</a>
+                        @else
+                            <span style="color:var(--muted)">SIM tidak diunggah{{ $p->supir ? ' (sewa dengan sopir)' : '' }}</span>
+                        @endif
                     </dd>
                     @if ($p->staff)
                         <dt>Diproses oleh</dt><dd>{{ $p->staff->nama }}</dd>

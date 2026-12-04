@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -38,27 +39,32 @@ class BookingController extends Controller
             ->where('id_user', auth()->id())
             ->first();
 
+        // Sewa dengan supir: SIM pelanggan opsional. Sewa lepas kunci: SIM wajib.
+        $lepasKunci = ! $request->filled('id_supir');
+
         $rules = [
             'tanggal_mulai' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'tanggal_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_mulai'],
             'lokasi_jemput' => ['nullable', 'string', 'max:255'],
             'lokasi_kembali' => ['nullable', 'string', 'max:255'],
             'id_supir' => ['nullable', 'integer'],
-            'nik' => ['required', 'digits:16'],
             'nama_lengkap' => ['required', 'string', 'max:100'],
             'telepon' => ['required', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:2000'],
-            'no_sim' => ['required', 'string', 'max:30'],
+            'no_sim' => [Rule::requiredIf($lepasKunci), 'nullable', 'string', 'max:30'],
             'foto_ktp' => [$pelangganLama?->foto_ktp ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            'foto_sim' => [$pelangganLama?->foto_sim ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'foto_sim' => [
+                Rule::requiredIf($lepasKunci && ! $pelangganLama?->foto_sim),
+                'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120',
+            ],
         ];
 
         $data = $request->validate($rules, [
             'tanggal_mulai.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
-            'nik.digits' => 'NIK harus terdiri dari 16 angka.',
+            'no_sim.required' => 'Nomor SIM wajib diisi untuk sewa tanpa supir (lepas kunci).',
             'foto_ktp.required' => 'Silakan unggah foto atau scan KTP.',
-            'foto_sim.required' => 'Silakan unggah foto atau scan SIM.',
+            'foto_sim.required' => 'Foto atau scan SIM wajib diunggah untuk sewa tanpa supir (lepas kunci).',
             'foto_ktp.mimes' => 'File KTP harus berupa JPG, PNG, atau PDF.',
             'foto_sim.mimes' => 'File SIM harus berupa JPG, PNG, atau PDF.',
             'foto_ktp.max' => 'Ukuran file KTP maksimal 5 MB.',
@@ -156,11 +162,11 @@ class BookingController extends Controller
                         'id_user' => auth()->id(),
                     ],
                     [
-                        'nik' => $data['nik'],
                         'nama_lengkap' => $data['nama_lengkap'],
                         'telepon' => $data['telepon'],
                         'alamat' => $data['alamat'] ?? null,
-                        'no_sim' => $data['no_sim'],
+                        // Dengan supir, SIM boleh kosong; jangan menimpa SIM lama dengan kosong.
+                        'no_sim' => $data['no_sim'] ?? $pelangganLama?->no_sim,
                         'foto_ktp' => $fileBaru['foto_ktp'] ?? $pelangganLama?->foto_ktp,
                         'foto_sim' => $fileBaru['foto_sim'] ?? $pelangganLama?->foto_sim,
                     ]

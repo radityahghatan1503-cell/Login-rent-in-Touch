@@ -103,11 +103,6 @@
                             @error('nama_lengkap')<small class="error">{{ $message }}</small>@enderror
                         </div>
                         <div class="field">
-                            <label for="booking_nik">NIK (16 digit)</label>
-                            <input id="booking_nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" maxlength="16" minlength="16" required>
-                            @error('nik')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-                        <div class="field">
                             <label for="booking_telepon">Nomor telepon</label>
                             <input id="booking_telepon" name="telepon" value="{{ old('telepon') }}" maxlength="20" required>
                             @error('telepon')<small class="error">{{ $message }}</small>@enderror
@@ -118,23 +113,8 @@
                             @error('alamat')<small class="error">{{ $message }}</small>@enderror
                         </div>
                         <div class="field">
-                            <label for="booking_sim">Nomor SIM</label>
-                            <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" required>
-                            @error('no_sim')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-                        <div class="field">
-                            <label for="booking_ktp">Unggah KTP (JPG/PNG/PDF, maks. 5 MB)</label>
-                            <input id="booking_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.pdf" required>
-                            @error('foto_ktp')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-                        <div class="field">
-                            <label for="booking_foto_sim">Unggah SIM (JPG/PNG/PDF, maks. 5 MB)</label>
-                            <input id="booking_foto_sim" type="file" name="foto_sim" accept=".jpg,.jpeg,.png,.pdf" required>
-                            @error('foto_sim')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-                        <div class="field">
                             <label for="booking_supir">Pilihan layanan</label>
-                            <select id="booking_supir" name="id_supir">
+                            <select id="booking_supir" name="id_supir" data-sim-toggle>
                                 <option value="">Lepas kunci</option>
                                 @foreach ($supir as $s)
                                     <option value="{{ $s->id_supir }}" @selected(old('id_supir') == $s->id_supir)>
@@ -143,6 +123,24 @@
                                 @endforeach
                             </select>
                             @error('id_supir')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="booking_sim">Nomor SIM <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
+                            <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" @required(! old('id_supir'))>
+                            <div class="hint" data-sim-hint>{{ old('id_supir') ? 'Boleh dikosongkan karena memakai sopir.' : 'Wajib diisi untuk sewa tanpa sopir (lepas kunci).' }}</div>
+                            @error('no_sim')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="booking_ktp">Unggah KTP (JPG/PNG/PDF, maks. 5 MB)</label>
+                            <input id="booking_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.pdf" @required(! $punyaFotoKtp)>
+                            @if ($punyaFotoKtp)<div class="hint">KTP Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
+                            @error('foto_ktp')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="booking_foto_sim">Unggah SIM (JPG/PNG/PDF, maks. 5 MB) <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
+                            <input id="booking_foto_sim" type="file" name="foto_sim" accept=".jpg,.jpeg,.png,.pdf" data-sim-file data-sim-saved="{{ $punyaFotoSim ? '1' : '0' }}" @required(! old('id_supir') && ! $punyaFotoSim)>
+                            @if ($punyaFotoSim)<div class="hint">SIM Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
+                            @error('foto_sim')<small class="error">{{ $message }}</small>@enderror
                         </div>
                         <div class="field">
                             <label for="booking_jemput">Lokasi penjemputan</label>
@@ -162,3 +160,30 @@
         </aside>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    var supir = document.getElementById('booking_supir');
+    if (!supir) return;
+    var noSim = document.getElementById('booking_sim');
+    var fotoSim = document.getElementById('booking_foto_sim');
+    var marks = document.querySelectorAll('[data-sim-mark]');
+    var hint = document.querySelector('[data-sim-hint]');
+
+    // Dengan sopir: SIM opsional. Lepas kunci (tanpa sopir): SIM wajib.
+    function aturSim() {
+        var lepasKunci = supir.value === '';
+        noSim.required = lepasKunci;
+        fotoSim.required = lepasKunci && fotoSim.dataset.simSaved !== '1';
+        marks.forEach(function (m) { m.textContent = lepasKunci ? '(wajib)' : '(opsional)'; });
+        hint.textContent = lepasKunci
+            ? 'Wajib diisi untuk sewa tanpa sopir (lepas kunci).'
+            : 'Boleh dikosongkan karena memakai sopir.';
+    }
+
+    supir.addEventListener('change', aturSim);
+    aturSim();
+})();
+</script>
+@endpush
