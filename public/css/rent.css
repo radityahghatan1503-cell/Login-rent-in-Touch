@@ -292,9 +292,9 @@ a.chip-btn { text-decoration: none; display: inline-block; }
 
 .status { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: #e9ecea; color: #44514c; white-space: nowrap; }
 .s-tersedia, .s-aktif, .s-lunas, .s-baik, .s-selesai { background: #dcefe3; color: #17513a; }
-.s-menunggu, .s-perawatan, .s-lecet { background: #fbecd0; color: #7a4d06; }
+.s-menunggu, .s-perawatan, .s-lecet, .s-lecet_ringan, .s-rusak_ringan { background: #fbecd0; color: #7a4d06; }
 .s-dikonfirmasi, .s-disewa, .s-bertugas, .s-berjalan { background: #d9e8f5; color: #1c4a73; }
-.s-dibatalkan, .s-suspend, .s-gagal, .s-rusak { background: var(--danger-bg); color: var(--danger); }
+.s-dibatalkan, .s-suspend, .s-gagal, .s-rusak, .s-rusak_berat { background: var(--danger-bg); color: var(--danger); }
 .s-nonaktif { background: #e9ecea; color: #5d6b66; }
 
 .pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 18px; flex-wrap: wrap; }

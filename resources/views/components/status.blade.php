@@ -1,2 +1,2 @@
-@props(['s'])
-<span class="status s-{{ $s }}">{{ ucfirst($s) }}</span>
+@props(['s', 'label' => null])
+<span class="status s-{{ $s }}">{{ $label ?? ucfirst($s) }}</span>

@@ -83,11 +83,11 @@
                 <h2>Pengembalian unit</h2>
                 <dl class="dl">
                     <dt>Dikembalikan</dt><dd>{{ $F::tanggal($p->pengembalian->tanggal_kembali, true) }}</dd>
-                    <dt>Kondisi mobil</dt><dd><x-status :s="$p->pengembalian->kondisi_mobil" /></dd>
+                    <dt>Kondisi mobil</dt><dd><x-status :s="$p->pengembalian->kondisi_mobil" :label="$p->pengembalian->kondisiLabel()" /></dd>
                     <dt>Keterlambatan</dt><dd>{{ $p->pengembalian->keterlambatan_jam }} jam</dd>
                     <dt>Denda</dt><dd>{{ $F::rupiah($p->pengembalian->denda) }}</dd>
                     @if ($p->pengembalian->catatan)
-                        <dt>Catatan</dt><dd>{{ $p->pengembalian->catatan }}</dd>
+                        <dt>Catatan kondisi</dt><dd>{{ $p->pengembalian->catatan }}</dd>
                     @endif
                 </dl>
             </div>
