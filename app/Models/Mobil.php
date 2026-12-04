@@ -24,6 +24,10 @@ class Mobil extends Model
         'bahan_bakar',
         'kapasitas_penumpang',
         'harga_per_hari',
+        'cc',
+        'pajak_mobil',
+        'harga_mobil',
+        'dp_persen',
         'foto',
         'status',
     ];
@@ -31,6 +35,10 @@ class Mobil extends Model
     protected $casts = [
         'harga_per_hari' => 'float',
         'kapasitas_penumpang' => 'integer',
+        'cc' => 'integer',
+        'pajak_mobil' => 'date',
+        'harga_mobil' => 'float',
+        'dp_persen' => 'integer',
     ];
 
     public function tenant()
@@ -46,5 +54,20 @@ class Mobil extends Model
     public function pemesanan()
     {
         return $this->hasMany(Pemesanan::class, 'id_mobil', 'id_mobil');
+    }
+
+    public function riwayatService()
+    {
+        return $this->hasMany(RiwayatService::class, 'id_mobil', 'id_mobil');
+    }
+
+    /** Nominal DP untuk total sewa tertentu, atau null jika mobil belum punya persentase DP. */
+    public function nominalDp(float $totalSewa): ?float
+    {
+        if ($this->dp_persen === null) {
+            return null;
+        }
+
+        return round($totalSewa * $this->dp_persen / 100);
     }
 }
