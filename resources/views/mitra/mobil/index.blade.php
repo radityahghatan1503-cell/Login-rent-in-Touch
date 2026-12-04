@@ -25,7 +25,7 @@
     <div class="table-wrap">
         <table class="tbl">
             <thead>
-                <tr><th>Unit</th><th>Plat</th><th>Kategori</th><th>Spesifikasi</th><th class="num">Harga / hari</th><th>Status</th><th>Aksi</th></tr>
+                <tr><th>Unit</th><th>Plat</th><th>Kategori</th><th>Spesifikasi</th><th class="num">Harga / hari</th><th>Pajak</th><th>Status</th><th>Aksi</th></tr>
             </thead>
             <tbody>
                 @forelse ($mobil as $m)
@@ -45,11 +45,13 @@
                         </td>
                         <td>{{ $m->plat_nomor }}</td>
                         <td>{{ $m->kategori?->nama_kategori }}</td>
-                        <td>{{ ucfirst($m->transmisi) }} · {{ ucfirst($m->bahan_bakar) }} · {{ $m->kapasitas_penumpang }} kursi</td>
+                        <td>{{ ucfirst($m->transmisi) }} · {{ ucfirst($m->bahan_bakar) }} · {{ $m->kapasitas_penumpang }} kursi{{ $m->cc ? ' · ' . number_format($m->cc, 0, ',', '.') . ' cc' : '' }}</td>
                         <td class="num">{{ \App\Support\Format::rupiah($m->harga_per_hari) }}</td>
+                        <td>@include('mobil._pajak', ['tanggal' => $m->pajak_mobil])</td>
                         <td><x-status :s="$m->status" /></td>
                         <td>
                             <div class="actions">
+                                <a class="btn btn-line btn-sm" href="{{ route('mitra.mobil.show', $m->id_mobil) }}">Detail</a>
                                 <a class="btn btn-line btn-sm" href="{{ route('mitra.mobil.edit', $m->id_mobil) }}">Ubah</a>
                                 @if ($m->status !== 'nonaktif')
                                     <form method="POST" action="{{ route('mitra.mobil.destroy', $m->id_mobil) }}"
@@ -62,7 +64,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="empty-row">Belum ada mobil. Klik "Tambah mobil" untuk mulai.</td></tr>
+                    <tr><td colspan="8" class="empty-row">Belum ada mobil. Klik "Tambah mobil" untuk mulai.</td></tr>
                 @endforelse
             </tbody>
         </table>

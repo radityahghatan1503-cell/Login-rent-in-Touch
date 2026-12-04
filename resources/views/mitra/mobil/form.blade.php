@@ -32,6 +32,13 @@
             <x-select name="bahan_bakar" label="Bahan bakar"
                       :options="['bensin' => 'Bensin', 'diesel' => 'Diesel', 'listrik' => 'Listrik', 'hybrid' => 'Hybrid']" :value="$mobil?->bahan_bakar ?? 'bensin'" />
             <x-input name="harga_per_hari" label="Harga sewa per hari (Rp)" type="number" :value="$mobil ? (int) $mobil->harga_per_hari : null" min="0" step="1000" required />
+            <x-input name="dp_persen" label="DP (% dari total sewa)" type="number" :value="$mobil?->dp_persen" min="0" max="100"
+                     hint="Ditampilkan ke pelanggan. Kosongkan jika tidak ada DP." />
+            <x-input name="cc" label="Kapasitas mesin (cc)" type="number" :value="$mobil?->cc" min="50" max="10000"
+                     hint="Kosongkan untuk mobil listrik." />
+            <x-input name="pajak_mobil" label="Jatuh tempo pajak" type="date" :value="$mobil?->pajak_mobil?->format('Y-m-d')" />
+            <x-input name="harga_mobil" label="Harga mobil / nilai kendaraan (Rp)" type="number" :value="$mobil?->harga_mobil !== null ? (int) $mobil->harga_mobil : null" min="0" step="1000"
+                     hint="Nilai kendaraan, bukan harga sewa." />
 
             @if ($edit && $mobil->status === 'disewa')
                 <div class="field">

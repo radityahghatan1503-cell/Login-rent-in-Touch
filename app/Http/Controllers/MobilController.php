@@ -23,6 +23,10 @@ class MobilController extends Controller
         'kapasitas_penumpang' => 'kapasitas',
         'harga_per_hari' => 'harga per hari',
         'bahan_bakar' => 'bahan bakar',
+        'cc' => 'kapasitas mesin (cc)',
+        'pajak_mobil' => 'jatuh tempo pajak',
+        'harga_mobil' => 'harga mobil',
+        'dp_persen' => 'DP',
     ];
 
     public function index(Request $request)
@@ -46,6 +50,15 @@ class MobilController extends Controller
         return view('mitra.mobil.index', compact('mobil', 'status', 'cari'));
     }
 
+    /** Detail lengkap satu mobil beserta riwayat service-nya. */
+    public function show($id)
+    {
+        $mobil = $this->cari($id)->load(['kategori', 'tenant']);
+        $service = $mobil->riwayatService()->orderByDesc('tanggal_service')->orderByDesc('id_service')->get();
+
+        return view('mobil.show', ['mobil' => $mobil, 'service' => $service, 'prefix' => 'mitra']);
+    }
+
     public function create()
     {
         $kategori = $this->daftarKategori();
@@ -60,7 +73,7 @@ class MobilController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate($this->aturan(null), Validasi::pesan(), self::ATRIBUT);
+        $data = $request->validate($this->aturan(null), $this->pesan(), self::ATRIBUT);
 
         unset($data['foto']);
         $data['id_tenant'] = $this->idTenant();
@@ -84,7 +97,7 @@ class MobilController extends Controller
     public function update(Request $request, $id)
     {
         $mobil = $this->cari($id);
-        $data = $request->validate($this->aturan($mobil), Validasi::pesan(), self::ATRIBUT);
+        $data = $request->validate($this->aturan($mobil), $this->pesan(), self::ATRIBUT);
 
         unset($data['foto']);
         // Status "disewa" diatur otomatis oleh alur pemesanan, bukan lewat form.
@@ -118,6 +131,13 @@ class MobilController extends Controller
             ->with('success', 'Mobil dinonaktifkan. Untuk menampilkannya lagi, ubah statusnya menjadi Tersedia.');
     }
 
+    private function pesan(): array
+    {
+        return Validasi::pesan() + [
+            'date' => 'Format :attribute belum benar.',
+        ];
+    }
+
     private function cari($id): Mobil
     {
         return Mobil::where('id_tenant', $this->idTenant())->findOrFail($id);
@@ -141,6 +161,11 @@ class MobilController extends Controller
             'bahan_bakar' => ['required', 'in:bensin,diesel,listrik,hybrid'],
             'kapasitas_penumpang' => ['required', 'integer', 'between:1,20'],
             'harga_per_hari' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'cc' => ['nullable', 'integer', 'between:50,10000'],
+            'pajak_mobil' => ['nullable', 'date'],
+            // Nilai/harga kendaraan, berbeda dari harga sewa (harga_per_hari).
+            'harga_mobil' => ['nullable', 'numeric', 'min:0', 'max:99999999999'],
+            'dp_persen' => ['nullable', 'integer', 'between:0,100'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'status' => $mobil?->status === 'disewa'
                 ? ['nullable']
