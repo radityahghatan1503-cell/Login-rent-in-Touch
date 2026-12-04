@@ -79,6 +79,14 @@
                             <div>
                                 <p class="price">{{ $m['harga_fmt'] }} <small>/ hari</small></p>
                                 <p class="car-total">{{ $m['total_fmt'] }} untuk {{ $lamaHari }} hari</p>
+                                <p class="car-total">
+                                    DP:
+                                    @if ($m['dp_fmt'])
+                                        <strong>{{ $m['dp_persen'] }}%</strong> · {{ $m['dp_fmt'] }}
+                                    @else
+                                        -
+                                    @endif
+                                </p>
                             </div>
                             <a class="btn btn-inline" href="{{ $m['url'] }}">Lihat detail</a>
                         </div>
