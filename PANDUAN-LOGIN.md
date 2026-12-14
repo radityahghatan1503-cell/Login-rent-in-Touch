@@ -20,3 +20,17 @@
 3. Buka http://127.0.0.1:8000/login
    Akun demo (password: password123):
    pelanggan@rentintouch.test | mitra@rentintouch.test | admin@rentintouch.test
+
+## Login Super Admin (URL khusus)
+- Halaman login utama (`/login`) hanya menampilkan pilihan **Pelanggan** dan **Mitra**.
+- Super Admin masuk lewat URL langsung: `http://127.0.0.1:8000/superadmin/login`
+  (tidak ada tautan ke halaman ini di login utama, register, maupun navbar).
+- Akun Super Admin demo: `superadmin@example.com` | `superadmin123` (dibuat oleh `php artisan db:seed`).
+- Akun Super Admin yang dipakai di `/login` ditolak dengan pesan gagal umum; akun non-Super Admin
+  yang dipakai di `/superadmin/login` juga ditolak.
+- Setelah keluar, Super Admin diarahkan kembali ke `/superadmin/login`.
+
+## Migrasi baru
+Jalankan `php artisan migrate` untuk menambah kolom `alamat`, `no_ktp`, `foto_ktp` di `tb_supir`
+dan membuat tabel `tb_honor_gaji`. Foto KTP supir disimpan di `storage/app/identitas/supir/ktp` (privat).
+
