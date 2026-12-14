@@ -12,6 +12,7 @@ use App\Http\Controllers\PesananController;
 use App\Http\Controllers\SupirController;
 use App\Http\Controllers\TenantAkunController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\PembayaranController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -57,6 +58,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/{kode}', [PesananController::class, 'show'])->name('pesanan.show');
         Route::patch('/pesanan/{kode}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
+        Route::get('/pembayaran/{id}',[PembayaranController::class, 'create'])->whereNumber('id')->name('pembayaran.create');
+        Route::post('/pembayaran/{id}',[PembayaranController::class, 'store'])->whereNumber('id')->name('pembayaran.store');
+        Route::post('/pembayaran/{id}/{paymentId}/status',[PembayaranController::class, 'checkStatus'])->whereNumber('id') ->whereNumber('paymentId') ->middleware('throttle:12,1') ->name('pembayaran.status');
     });
 
     // ---- Mitra (admin_rental & staff)
