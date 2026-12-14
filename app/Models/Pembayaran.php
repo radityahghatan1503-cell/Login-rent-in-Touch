@@ -21,43 +21,20 @@ class Pembayaran extends Model
         'tanggal_bayar',
         'bukti_bayar',
         'status',
-
-        // Midtrans
-        'gateway_order_id',
-        'snap_token',
-        'transaction_id',
-        'payment_type',
-        'transaction_status',
-        'expired_at',
-        'paid_at',
     ];
 
     protected $casts = [
         'jumlah' => 'float',
         'tanggal_bayar' => 'datetime',
-        'expired_at' => 'datetime',
-        'paid_at' => 'datetime',
-    ];
-
-    protected $hidden = [
-        'snap_token',
     ];
 
     public function tenant()
     {
-        return $this->belongsTo(
-            Tenant::class,
-            'id_tenant',
-            'id_tenant'
-        );
+        return $this->belongsTo(Tenant::class, 'id_tenant', 'id_tenant');
     }
 
     public function pemesanan()
     {
-        return $this->belongsTo(
-            Pemesanan::class,
-            'id_pemesanan',
-            'id_pemesanan'
-        );
+        return $this->belongsTo(Pemesanan::class, 'id_pemesanan', 'id_pemesanan');
     }
 }
