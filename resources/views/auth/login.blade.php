@@ -14,7 +14,7 @@
         @php $peran = old('role', 'pelanggan'); @endphp
         <fieldset class="pills">
             <legend>Masuk sebagai</legend>
-            @foreach (['pelanggan' => 'Pelanggan', 'mitra' => 'Mitra', 'admin' => 'Admin'] as $nilai => $label)
+            @foreach (['pelanggan' => 'Pelanggan', 'mitra' => 'Mitra'] as $nilai => $label)
                 <label class="pill">
                     <input type="radio" name="role" value="{{ $nilai }}" @checked($peran === $nilai)>
                     <span>{{ $label }}</span>

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · Rent In-Touch</title>
     <link rel="stylesheet" href="{{ asset('css/rent.css') }}">
+    @yield('head')
 </head>
 <body>
 <div class="auth">

@@ -11,6 +11,7 @@ use App\Http\Controllers\MobilController;
 use App\Http\Controllers\PemesananMitraController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\RiwayatServiceController;
+use App\Http\Controllers\SuperAdminAuthController;
 use App\Http\Controllers\SupirController;
 use App\Http\Controllers\TenantAkunController;
 use App\Http\Controllers\TenantController;
@@ -35,6 +36,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:6,1')
         ->name('register.store');
+
+    Route::get('/superadmin/login', [SuperAdminAuthController::class, 'showLogin'])->name('superadmin.login');
+    Route::post('/superadmin/login', [SuperAdminAuthController::class, 'login'])
+        ->middleware('throttle:6,1')
+        ->name('superadmin.login.attempt');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])

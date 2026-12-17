@@ -20,7 +20,7 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
-            'role' => ['required', 'in:pelanggan,mitra,admin'],
+            'role' => ['required', 'in:pelanggan,mitra'],
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email belum benar.',
@@ -36,13 +36,20 @@ class AuthController extends Controller
                 ->withErrors(['email' => 'Email atau kata sandi salah, atau akun tidak aktif.']);
         }
 
-        // Akun benar, tapi pastikan tab yang dipilih sesuai dengan grup akun.
+        // Akun Super Admin harus masuk melalui /superadmin/login; tolak dengan pesan gagal umum.
         $grup = Auth::user()->grup();
+        if ($grup === 'admin') {
+            $this->invalidateSession($request);
+
+            return back()
+                ->withInput($request->only('email', 'role', 'remember'))
+                ->withErrors(['email' => 'Email atau kata sandi salah, atau akun tidak aktif.']);
+        }
+
+        // Akun benar, tapi pastikan tab yang dipilih sesuai dengan grup akun.
         if ($grup !== $credentials['role']) {
             $label = Auth::user()->grupLabel();
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            $this->invalidateSession($request);
 
             return back()
                 ->withInput($request->only('email', 'role', 'remember'))
@@ -101,10 +108,18 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        $isSuperAdmin = Auth::user()?->hasRole('admin');
+        $this->invalidateSession($request);
+
+        return redirect()
+            ->route($isSuperAdmin ? 'superadmin.login' : 'login')
+            ->with('success', 'Kamu sudah keluar.');
+    }
+
+    private function invalidateSession(Request $request): void
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
-        return redirect()->route('login')->with('success', 'Kamu sudah keluar.');
     }
 }
