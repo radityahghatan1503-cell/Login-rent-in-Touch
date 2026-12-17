@@ -40,7 +40,7 @@ class MobilController extends Controller
             ->when($cari !== '', function ($q) use ($cari) {
                 $like = '%' . addcslashes($cari, '%_\\') . '%';
                 $q->where(fn ($w) => $w->where('plat_nomor', 'like', $like)
-                    ->orWhere('merek', 'like', $like)
+                    ->orWhere('merek', 'like', $like)   
                     ->orWhere('model', 'like', $like));
             })
             ->orderBy('merek')->orderBy('model')
