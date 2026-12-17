@@ -106,7 +106,10 @@
 
         <button type="button"
                 id="check-button"
-                class="btn btn-ghost">
+                class="btn btn-ghost"
+                data-snap-token="{{ $pending->snap_token ?? '' }}"
+                data-status-url="{{ route('pembayaran.status', ['id' => $p->id_pemesanan, 'paymentId' => $pending->id_pembayaran]) }}"
+                data-csrf-token="{{ csrf_token() }}">
             Cek Status Pembayaran
         </button>
 
@@ -210,20 +213,17 @@
 
 <script>
 
-    const snapToken = @json($pending->snap_token);
-
-    const statusUrl = @json(route('pembayaran.status', [
-        'id' => $p->id_pemesanan,
-        'paymentId' => $pending->id_pembayaran
-    ]));
-
-    const csrfToken = @json(csrf_token());
-
     const message = document.getElementById('payment-message');
 
     const payButton = document.getElementById('pay-button');
 
     const checkButton = document.getElementById('check-button');
+
+    const snapToken = checkButton.dataset.snapToken || '';
+
+    const statusUrl = checkButton.dataset.statusUrl || '';
+
+    const csrfToken = checkButton.dataset.csrfToken || '';
 
     let checking = false;
 

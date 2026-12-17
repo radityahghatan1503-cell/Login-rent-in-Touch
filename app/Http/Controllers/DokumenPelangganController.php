@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\MilikTenant;
 use App\Models\Pemesanan;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 
 class DokumenPelangganController extends Controller
@@ -23,11 +24,14 @@ class DokumenPelangganController extends Controller
             ->findOrFail($id);
 
         $path = $jenis === 'ktp'
-            ? $pesanan->pelanggan->foto_ktp
-            : $pesanan->pelanggan->foto_sim;
+            ? $pesanan->pelanggan?->foto_ktp
+            : $pesanan->pelanggan?->foto_sim;
 
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
 
-        return Storage::disk('local')->response($path);
+        abort_unless($path && $disk->exists($path), 404);
+
+        return $disk->response($path);
     }
 }

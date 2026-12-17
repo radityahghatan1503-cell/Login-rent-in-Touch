@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pembayaran;
 use App\Models\Pemesanan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -24,6 +25,7 @@ class PembayaranController extends Controller
 
    private function milikSaya()
     {
+        /** @var User|null $user */
         $user = auth()->user();
 
         abort_unless(
@@ -244,6 +246,7 @@ class PembayaranController extends Controller
 
             try {
 
+                /** @var object $result */
                 $result = Transaction::status(
                     $bayar->gateway_order_id
                 );
