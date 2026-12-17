@@ -56,7 +56,6 @@ class BookingController extends Controller
             'telepon' => ['required', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:2000'],
             'no_sim' => [Rule::requiredIf($lepasKunci), 'nullable', 'string', 'max:30'],
-            'foto_ktp' => [$pelangganLama?->foto_ktp ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'foto_sim' => [
                 Rule::requiredIf($lepasKunci && ! $pelangganLama?->foto_sim),
                 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120',
@@ -70,11 +69,8 @@ class BookingController extends Controller
             'metode_pengambilan.in' => 'Metode pengambilan tidak valid.',
             'lokasi_jemput.required' => 'Alamat pengantaran wajib diisi jika memilih diantar.',
             'no_sim.required' => 'Nomor SIM wajib diisi untuk sewa tanpa supir (lepas kunci).',
-            'foto_ktp.required' => 'Silakan unggah foto atau scan KTP.',
             'foto_sim.required' => 'Foto atau scan SIM wajib diunggah untuk sewa tanpa supir (lepas kunci).',
-            'foto_ktp.mimes' => 'File KTP harus berupa JPG, PNG, atau PDF.',
             'foto_sim.mimes' => 'File SIM harus berupa JPG, PNG, atau PDF.',
-            'foto_ktp.max' => 'Ukuran file KTP maksimal 5 MB.',
             'foto_sim.max' => 'Ukuran file SIM maksimal 5 MB.',
         ]);
 
@@ -98,9 +94,6 @@ class BookingController extends Controller
         $fileBaru = [];
 
         try {
-            if ($request->hasFile('foto_ktp')) {
-                $fileBaru['foto_ktp'] = $request->file('foto_ktp')->store('identitas/ktp', 'local');
-            }
             if ($request->hasFile('foto_sim')) {
                 $fileBaru['foto_sim'] = $request->file('foto_sim')->store('identitas/sim', 'local');
             }
@@ -180,7 +173,6 @@ class BookingController extends Controller
                         'alamat' => $data['alamat'] ?? null,
                         // Dengan supir, SIM boleh kosong; jangan menimpa SIM lama dengan kosong.
                         'no_sim' => $data['no_sim'] ?? $pelangganLama?->no_sim,
-                        'foto_ktp' => $fileBaru['foto_ktp'] ?? $pelangganLama?->foto_ktp,
                         'foto_sim' => $fileBaru['foto_sim'] ?? $pelangganLama?->foto_sim,
                     ]
                 );

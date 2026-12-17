@@ -19,7 +19,6 @@ class Pelanggan extends Model
         'telepon',
         'alamat',
         'no_sim',
-        'foto_ktp',
         'foto_sim',
     ];
 

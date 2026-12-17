@@ -18,6 +18,10 @@
             ['Supir', route('mitra.supir.index'), request()->routeIs('mitra.supir.*')],
             ['Pemesanan', route('mitra.pemesanan.index'), request()->routeIs('mitra.pemesanan.*')],
         ];
+        if (auth()->user()->role === \App\Models\User::ROLE_ADMIN_RENTAL) {
+            $menu[] = ['Honor & Gaji', route('mitra.honor.index'), request()->routeIs('mitra.honor.*')];
+        }
+        $menu[] = ['Pengaturan', route('mitra.pengaturan.edit'), request()->routeIs('mitra.pengaturan.*')];
     } else {
         $judul = 'Admin';
         $menu = [

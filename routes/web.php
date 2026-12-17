@@ -6,6 +6,7 @@ use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenPelangganController;
+use App\Http\Controllers\HonorGajiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\MobilController;
 use App\Http\Controllers\PemesananMitraController;
@@ -74,6 +75,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('mobil.service', RiwayatServiceController::class)->except(['index', 'show']);
         Route::resource('kategori', KategoriController::class)->except('show');
         Route::resource('supir', SupirController::class)->except('show');
+        Route::resource('honor', HonorGajiController::class)->except('show');
+        Route::patch('honor/{honor}/bayar', [HonorGajiController::class, 'bayar'])->whereNumber('honor')->name('honor.bayar');
 
         Route::get('pemesanan', [PemesananMitraController::class, 'index'])->name('pemesanan.index');
         Route::get('pemesanan/{id}', [PemesananMitraController::class, 'show'])->whereNumber('id')->name('pemesanan.show');

@@ -210,7 +210,10 @@
                 @if ($adaSopir)
                     <div class="sum-row" id="row-sopir"><span id="row-sopir-label">Sopir (opsional)</span><span id="row-sopir-nilai">mulai {{ $F::rupiah($supir->first()->tarif_per_hari) }} / hari</span></div>
                 @endif
-                <div class="sum-row total"><span>Total sewa mobil</span><span>{{ $F::rupiah($total) }}</span></div>
+                <div class="sum-row" id="row-antar" style="display:none"><span>Biaya antar</span><span id="row-antar-nilai"></span></div>
+                <div class="sum-row total" id="ringkasan-total" data-mobil="{{ (int) $total }}" data-hari="{{ $lamaHari }}" data-antar="{{ (int) $mobil->tenant->biaya_antar }}">
+                    <span id="total-label">Total sewa mobil</span><span id="total-nilai">{{ $F::rupiah($total) }}</span>
+                </div>
                 @if ($dp !== null)
                     <div class="sum-row"><span>DP ({{ $mobil->dp_persen }}%)</span><span>{{ $F::rupiah($dp) }}</span></div>
                 @endif
@@ -231,19 +234,8 @@
                         </div>
 
                         <div class="field">
-<<<<<<< HEAD
-                            <label for="booking_telepon">Nomor telepon</label>
-                            <input id="booking_telepon" name="telepon" value="{{ old('telepon') }}" maxlength="20" required>
-=======
-                            <label for="booking_nik">NIK (16 digit)</label>
-                            <input id="booking_nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" maxlength="16" minlength="16" placeholder="Masukkan 16 digit NIK" required>
-                            @error('nik')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-
-                        <div class="field">
                             <label for="booking_telepon">Nomor Telepon</label>
                             <input id="booking_telepon" name="telepon" value="{{ old('telepon') }}" maxlength="20" placeholder="Contoh: 081234567890" required>
->>>>>>> origin/fitur/mobil-service-dp
                             @error('telepon')<small class="error">{{ $message }}</small>@enderror
                         </div>
 
@@ -254,55 +246,12 @@
                         </div>
 
                         <div class="field">
-<<<<<<< HEAD
-                            <label for="booking_supir">Pilihan layanan</label>
-                            <select id="booking_supir" name="id_supir" data-sim-toggle>
-                                <option value="">Lepas kunci</option>
-                                @foreach ($supir as $s)
-                                    <option value="{{ $s->id_supir }}" data-tarif="{{ (int) $s->tarif_per_hari }}" @selected(old('id_supir') == $s->id_supir)>
-                                        Dengan sopir — {{ $s->nama_supir }} ({{ $F::rupiah($s->tarif_per_hari) }}/hari)
-=======
-                            <label for="booking_sim">Nomor SIM</label>
-                            <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" placeholder="Masukkan nomor SIM aktif" required>
-                            @error('no_sim')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-
-                        <div class="field">
-                            <label>Unggah KTP</label>
-                            <div class="file-upload-wrapper">
-                                <input id="booking_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.pdf" class="file-input" required>
-                                <div class="file-upload-design">
-                                    <span class="icon">🪪</span>
-                                    <p>Tarik file KTP ke sini atau klik untuk mengunggah</p>
-                                    <span class="file-name"></span>
-                                </div>
-                            </div>
-                            <small class="hint" style="background:none;padding:0;border:0;margin-top:4px">Format: JPG, PNG, PDF (Maks. 5MB)</small>
-                            @error('foto_ktp')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-
-                        <div class="field">
-                            <label>Unggah SIM</label>
-                            <div class="file-upload-wrapper">
-                                <input id="booking_foto_sim" type="file" name="foto_sim" accept=".jpg,.jpeg,.png,.pdf" class="file-input" required>
-                                <div class="file-upload-design">
-                                    <span class="icon">🪪</span>
-                                    <p>Tarik file SIM ke sini atau klik untuk mengunggah</p>
-                                    <span class="file-name"></span>
-                                </div>
-                            </div>
-                            <small class="hint" style="background:none;padding:0;border:0;margin-top:4px">Format: JPG, PNG, PDF (Maks. 5MB)</small>
-                            @error('foto_sim')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-
-                        <div class="field">
                             <label for="booking_supir">Pilihan Layanan</label>
-                            <select id="booking_supir" name="id_supir">
+                            <select id="booking_supir" name="id_supir" data-sim-toggle>
                                 <option value="">Lepas Kunci (Tanpa Sopir)</option>
                                 @foreach ($supir as $s)
-                                    <option value="{{ $s->id_supir }}" @selected(old('id_supir') == $s->id_supir)>
+                                    <option value="{{ $s->id_supir }}" data-tarif="{{ (int) $s->tarif_per_hari }}" @selected(old('id_supir') == $s->id_supir)>
                                         Dengan Sopir — {{ $s->nama_supir }} ({{ $F::rupiah($s->tarif_per_hari) }}/hari)
->>>>>>> origin/fitur/mobil-service-dp
                                     </option>
                                 @endforeach
                             </select>
@@ -310,45 +259,45 @@
                         </div>
 
                         <div class="field">
-<<<<<<< HEAD
                             <label for="booking_sim">Nomor SIM <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
-                            <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" @required(! old('id_supir'))>
-                            <div class="hint" data-sim-hint>{{ old('id_supir') ? 'Boleh dikosongkan karena memakai sopir.' : 'Wajib diisi untuk sewa tanpa sopir (lepas kunci).' }}</div>
+                            <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" placeholder="Masukkan nomor SIM aktif" @required(! old('id_supir'))>
+                            <div class="hint" data-sim-hint style="margin:8px 0 0">{{ old('id_supir') ? 'Boleh dikosongkan karena memakai sopir.' : 'Wajib diisi untuk sewa tanpa sopir (lepas kunci).' }}</div>
                             @error('no_sim')<small class="error">{{ $message }}</small>@enderror
                         </div>
+
                         <div class="field">
-                            <label for="booking_ktp">Unggah KTP (JPG/PNG/PDF, maks. 5 MB)</label>
-                            <input id="booking_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.pdf" @required(! $punyaFotoKtp)>
-                            @if ($punyaFotoKtp)<div class="hint">KTP Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
-                            @error('foto_ktp')<small class="error">{{ $message }}</small>@enderror
-                        </div>
-                        <div class="field">
-                            <label for="booking_foto_sim">Unggah SIM (JPG/PNG/PDF, maks. 5 MB) <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
-                            <input id="booking_foto_sim" type="file" name="foto_sim" accept=".jpg,.jpeg,.png,.pdf" data-sim-file data-sim-saved="{{ $punyaFotoSim ? '1' : '0' }}" @required(! old('id_supir') && ! $punyaFotoSim)>
-                            @if ($punyaFotoSim)<div class="hint">SIM Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
+                            <label for="booking_foto_sim">Unggah SIM <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
+                            <div class="file-upload-wrapper">
+                                <input id="booking_foto_sim" type="file" name="foto_sim" accept=".jpg,.jpeg,.png,.pdf" class="file-input" data-sim-file data-sim-saved="{{ $punyaFotoSim ? '1' : '0' }}" @required(! old('id_supir') && ! $punyaFotoSim)>
+                                <div class="file-upload-design">
+                                    <p>Tarik file SIM ke sini atau klik untuk mengunggah</p>
+                                    <span class="file-name"></span>
+                                </div>
+                            </div>
+                            <small class="hint" style="background:none;padding:0;border:0;margin-top:4px;display:block">Format: JPG, PNG, PDF (Maks. 5MB)</small>
+                            @if ($punyaFotoSim)<div class="hint" style="margin:8px 0 0">SIM Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
                             @error('foto_sim')<small class="error">{{ $message }}</small>@enderror
                         </div>
+
                         <div class="field">
-                            <label for="booking_metode">Metode pengambilan kendaraan</label>
+                            <label for="booking_metode">Metode Pengambilan Kendaraan</label>
                             <select id="booking_metode" name="metode_pengambilan" required>
-                                <option value="ambil_di_rental" @selected(old('metode_pengambilan', 'ambil_di_rental') === 'ambil_di_rental')>Ambil di rental</option>
+                                <option value="ambil_di_rental" @selected(old('metode_pengambilan', 'ambil_di_rental') === 'ambil_di_rental')>Ambil di Rental</option>
                                 <option value="diantar" @selected(old('metode_pengambilan') === 'diantar')>
-                                    Diantar ke alamat ({{ $mobil->tenant->biaya_antar > 0 ? $F::rupiah($mobil->tenant->biaya_antar) : 'gratis' }})
+                                    Diantar ke Alamat ({{ $mobil->tenant->biaya_antar > 0 ? $F::rupiah($mobil->tenant->biaya_antar) : 'gratis' }})
                                 </option>
                             </select>
                             @error('metode_pengambilan')<small class="error">{{ $message }}</small>@enderror
                         </div>
+
                         <div class="field" id="wrap-ambil" @if (old('metode_pengambilan') === 'diantar') style="display:none" @endif>
-                            <div class="hint">Ambil di: {{ $mobil->tenant->nama_rental }}, {{ $mobil->tenant->alamat ?: 'alamat rental belum diisi' }}</div>
+                            <div class="hint" style="margin:0">Ambil di: {{ $mobil->tenant->nama_rental }}, {{ $mobil->tenant->alamat ?: 'alamat rental belum diisi' }}</div>
                         </div>
+
                         <div class="field" id="wrap-antar" @if (old('metode_pengambilan') !== 'diantar') style="display:none" @endif>
-                            <label for="booking_jemput">Alamat pengantaran <span class="req-mark">(wajib)</span></label>
-                            <input id="booking_jemput" name="lokasi_jemput" value="{{ old('lokasi_jemput') }}" maxlength="255" @required(old('metode_pengambilan') === 'diantar')>
-                            <div class="hint">Biaya antar {{ $mobil->tenant->biaya_antar > 0 ? $F::rupiah($mobil->tenant->biaya_antar) . ' (sekali per pesanan)' : 'gratis' }}.</div>
-=======
-                            <label for="booking_jemput">Lokasi Penjemputan</label>
-                            <input id="booking_jemput" name="lokasi_jemput" value="{{ old('lokasi_jemput') }}" maxlength="255" placeholder="Alamat atau nama tempat penjemputan">
->>>>>>> origin/fitur/mobil-service-dp
+                            <label for="booking_jemput">Alamat Pengantaran <span class="req-mark">(wajib)</span></label>
+                            <input id="booking_jemput" name="lokasi_jemput" value="{{ old('lokasi_jemput') }}" maxlength="255" placeholder="Alamat atau nama tempat pengantaran" @required(old('metode_pengambilan') === 'diantar')>
+                            <div class="hint" style="margin:8px 0 0">Biaya antar {{ $mobil->tenant->biaya_antar > 0 ? $F::rupiah($mobil->tenant->biaya_antar) . ' (sekali per pesanan)' : 'gratis' }}.</div>
                             @error('lokasi_jemput')<small class="error">{{ $message }}</small>@enderror
                         </div>
 

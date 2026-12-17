@@ -160,13 +160,12 @@ class BerandaController extends Controller
         $pelangganLama = Pelanggan::where('id_tenant', $mobil->id_tenant)
             ->where('id_user', auth()->id())
             ->first();
-        $punyaFotoKtp = (bool) $pelangganLama?->foto_ktp;
         $punyaFotoSim = (bool) $pelangganLama?->foto_sim;
 
         // Untuk menu sidebar "Detail & Pemesanan"
         session(['mobil_terakhir_url' => $request->fullUrl()]);
 
-        return view('pelanggan.mobil-detail', compact('mobil', 'mulai', 'selesai', 'lamaHari', 'bentrok', 'supir', 'punyaFotoKtp', 'punyaFotoSim'));
+        return view('pelanggan.mobil-detail', compact('mobil', 'mulai', 'selesai', 'lamaHari', 'bentrok', 'supir', 'punyaFotoSim'));
     }
 
     /** Ambil rentang tanggal dari query; kalau tidak valid pakai default 3 hari dari hari ini. */
