@@ -208,7 +208,7 @@
 
                 <div class="sum-row"><span>{{ $F::rupiah($mobil->harga_per_hari) }} × {{ $lamaHari }} hari</span><span>{{ $F::rupiah($total) }}</span></div>
                 @if ($adaSopir)
-                    <div class="sum-row"><span>Sopir (opsional)</span><span>mulai {{ $F::rupiah($supir->first()->tarif_per_hari) }} / hari</span></div>
+                    <div class="sum-row" id="row-sopir"><span id="row-sopir-label">Sopir (opsional)</span><span id="row-sopir-nilai">mulai {{ $F::rupiah($supir->first()->tarif_per_hari) }} / hari</span></div>
                 @endif
                 <div class="sum-row total"><span>Total sewa mobil</span><span>{{ $F::rupiah($total) }}</span></div>
                 @if ($dp !== null)
@@ -231,6 +231,10 @@
                         </div>
 
                         <div class="field">
+<<<<<<< HEAD
+                            <label for="booking_telepon">Nomor telepon</label>
+                            <input id="booking_telepon" name="telepon" value="{{ old('telepon') }}" maxlength="20" required>
+=======
                             <label for="booking_nik">NIK (16 digit)</label>
                             <input id="booking_nik" name="nik" value="{{ old('nik') }}" inputmode="numeric" maxlength="16" minlength="16" placeholder="Masukkan 16 digit NIK" required>
                             @error('nik')<small class="error">{{ $message }}</small>@enderror
@@ -239,6 +243,7 @@
                         <div class="field">
                             <label for="booking_telepon">Nomor Telepon</label>
                             <input id="booking_telepon" name="telepon" value="{{ old('telepon') }}" maxlength="20" placeholder="Contoh: 081234567890" required>
+>>>>>>> origin/fitur/mobil-service-dp
                             @error('telepon')<small class="error">{{ $message }}</small>@enderror
                         </div>
 
@@ -249,6 +254,14 @@
                         </div>
 
                         <div class="field">
+<<<<<<< HEAD
+                            <label for="booking_supir">Pilihan layanan</label>
+                            <select id="booking_supir" name="id_supir" data-sim-toggle>
+                                <option value="">Lepas kunci</option>
+                                @foreach ($supir as $s)
+                                    <option value="{{ $s->id_supir }}" data-tarif="{{ (int) $s->tarif_per_hari }}" @selected(old('id_supir') == $s->id_supir)>
+                                        Dengan sopir — {{ $s->nama_supir }} ({{ $F::rupiah($s->tarif_per_hari) }}/hari)
+=======
                             <label for="booking_sim">Nomor SIM</label>
                             <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" placeholder="Masukkan nomor SIM aktif" required>
                             @error('no_sim')<small class="error">{{ $message }}</small>@enderror
@@ -289,6 +302,7 @@
                                 @foreach ($supir as $s)
                                     <option value="{{ $s->id_supir }}" @selected(old('id_supir') == $s->id_supir)>
                                         Dengan Sopir — {{ $s->nama_supir }} ({{ $F::rupiah($s->tarif_per_hari) }}/hari)
+>>>>>>> origin/fitur/mobil-service-dp
                                     </option>
                                 @endforeach
                             </select>
@@ -296,8 +310,45 @@
                         </div>
 
                         <div class="field">
+<<<<<<< HEAD
+                            <label for="booking_sim">Nomor SIM <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
+                            <input id="booking_sim" name="no_sim" value="{{ old('no_sim') }}" maxlength="30" @required(! old('id_supir'))>
+                            <div class="hint" data-sim-hint>{{ old('id_supir') ? 'Boleh dikosongkan karena memakai sopir.' : 'Wajib diisi untuk sewa tanpa sopir (lepas kunci).' }}</div>
+                            @error('no_sim')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="booking_ktp">Unggah KTP (JPG/PNG/PDF, maks. 5 MB)</label>
+                            <input id="booking_ktp" type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.pdf" @required(! $punyaFotoKtp)>
+                            @if ($punyaFotoKtp)<div class="hint">KTP Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
+                            @error('foto_ktp')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="booking_foto_sim">Unggah SIM (JPG/PNG/PDF, maks. 5 MB) <span class="req-mark" data-sim-mark>{{ old('id_supir') ? '(opsional)' : '(wajib)' }}</span></label>
+                            <input id="booking_foto_sim" type="file" name="foto_sim" accept=".jpg,.jpeg,.png,.pdf" data-sim-file data-sim-saved="{{ $punyaFotoSim ? '1' : '0' }}" @required(! old('id_supir') && ! $punyaFotoSim)>
+                            @if ($punyaFotoSim)<div class="hint">SIM Anda sudah tersimpan. Unggah lagi hanya jika ingin menggantinya.</div>@endif
+                            @error('foto_sim')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field">
+                            <label for="booking_metode">Metode pengambilan kendaraan</label>
+                            <select id="booking_metode" name="metode_pengambilan" required>
+                                <option value="ambil_di_rental" @selected(old('metode_pengambilan', 'ambil_di_rental') === 'ambil_di_rental')>Ambil di rental</option>
+                                <option value="diantar" @selected(old('metode_pengambilan') === 'diantar')>
+                                    Diantar ke alamat ({{ $mobil->tenant->biaya_antar > 0 ? $F::rupiah($mobil->tenant->biaya_antar) : 'gratis' }})
+                                </option>
+                            </select>
+                            @error('metode_pengambilan')<small class="error">{{ $message }}</small>@enderror
+                        </div>
+                        <div class="field" id="wrap-ambil" @if (old('metode_pengambilan') === 'diantar') style="display:none" @endif>
+                            <div class="hint">Ambil di: {{ $mobil->tenant->nama_rental }}, {{ $mobil->tenant->alamat ?: 'alamat rental belum diisi' }}</div>
+                        </div>
+                        <div class="field" id="wrap-antar" @if (old('metode_pengambilan') !== 'diantar') style="display:none" @endif>
+                            <label for="booking_jemput">Alamat pengantaran <span class="req-mark">(wajib)</span></label>
+                            <input id="booking_jemput" name="lokasi_jemput" value="{{ old('lokasi_jemput') }}" maxlength="255" @required(old('metode_pengambilan') === 'diantar')>
+                            <div class="hint">Biaya antar {{ $mobil->tenant->biaya_antar > 0 ? $F::rupiah($mobil->tenant->biaya_antar) . ' (sekali per pesanan)' : 'gratis' }}.</div>
+=======
                             <label for="booking_jemput">Lokasi Penjemputan</label>
                             <input id="booking_jemput" name="lokasi_jemput" value="{{ old('lokasi_jemput') }}" maxlength="255" placeholder="Alamat atau nama tempat penjemputan">
+>>>>>>> origin/fitur/mobil-service-dp
                             @error('lokasi_jemput')<small class="error">{{ $message }}</small>@enderror
                         </div>
 
@@ -335,3 +386,77 @@
         });
     </script>
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    var supir = document.getElementById('booking_supir');
+    var metode = document.getElementById('booking_metode');
+    if (!supir || !metode) return;
+
+    var noSim = document.getElementById('booking_sim');
+    var fotoSim = document.getElementById('booking_foto_sim');
+    var marks = document.querySelectorAll('[data-sim-mark]');
+    var hint = document.querySelector('[data-sim-hint]');
+    var wrapAmbil = document.getElementById('wrap-ambil');
+    var wrapAntar = document.getElementById('wrap-antar');
+    var alamatAntar = document.getElementById('booking_jemput');
+    var ringkasan = document.getElementById('ringkasan-total');
+    var rupiah = function (n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); };
+
+    // Dengan sopir: SIM opsional. Lepas kunci (tanpa sopir): SIM wajib.
+    function aturSim() {
+        var lepasKunci = supir.value === '';
+        noSim.required = lepasKunci;
+        fotoSim.required = lepasKunci && fotoSim.dataset.simSaved !== '1';
+        marks.forEach(function (m) { m.textContent = lepasKunci ? '(wajib)' : '(opsional)'; });
+        hint.textContent = lepasKunci
+            ? 'Wajib diisi untuk sewa tanpa sopir (lepas kunci).'
+            : 'Boleh dikosongkan karena memakai sopir.';
+    }
+
+    // Ambil di rental: tanpa alamat antar & tanpa biaya. Diantar: alamat wajib + biaya antar tetap.
+    function aturPengambilan() {
+        var diantar = metode.value === 'diantar';
+        wrapAntar.style.display = diantar ? '' : 'none';
+        wrapAmbil.style.display = diantar ? 'none' : '';
+        alamatAntar.required = diantar;
+    }
+
+    // Perkiraan total: mobil + sopir (per hari) + biaya antar (sekali).
+    function hitungTotal() {
+        var hari = Number(ringkasan.dataset.hari);
+        var total = Number(ringkasan.dataset.mobil);
+        var opt = supir.options[supir.selectedIndex];
+        var tarif = opt && opt.dataset.tarif ? Number(opt.dataset.tarif) : 0;
+        var diantar = metode.value === 'diantar';
+        var antar = diantar ? Number(ringkasan.dataset.antar) : 0;
+
+        var rowSopir = document.getElementById('row-sopir');
+        if (rowSopir && tarif > 0) {
+            document.getElementById('row-sopir-label').textContent = 'Sopir × ' + hari + ' hari';
+            document.getElementById('row-sopir-nilai').textContent = rupiah(tarif * hari);
+        } else if (rowSopir) {
+            document.getElementById('row-sopir-label').textContent = 'Sopir (opsional)';
+            document.getElementById('row-sopir-nilai').textContent = rowSopir.dataset.awal;
+        }
+
+        document.getElementById('row-antar').style.display = diantar ? '' : 'none';
+        document.getElementById('row-antar-nilai').textContent = antar > 0 ? rupiah(antar) : 'Gratis';
+
+        var adaTambahan = tarif > 0 || diantar;
+        document.getElementById('total-label').textContent = adaTambahan ? 'Perkiraan total' : 'Total sewa mobil';
+        document.getElementById('total-nilai').textContent = rupiah(total + tarif * hari + antar);
+    }
+
+    var rowSopir = document.getElementById('row-sopir');
+    if (rowSopir) rowSopir.dataset.awal = document.getElementById('row-sopir-nilai').textContent;
+
+    supir.addEventListener('change', function () { aturSim(); hitungTotal(); });
+    metode.addEventListener('change', function () { aturPengambilan(); hitungTotal(); });
+    aturSim();
+    aturPengambilan();
+    hitungTotal();
+})();
+</script>
+@endpush

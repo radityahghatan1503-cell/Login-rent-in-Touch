@@ -26,6 +26,23 @@
                           @if ($next === 'dibatalkan') onsubmit="return confirm('Batalkan pesanan ini?')" @endif>
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="{{ $next }}">
+                        @if ($next === 'selesai')
+                            <div class="field">
+                                <label for="kondisi_mobil">Kondisi mobil saat dikembalikan</label>
+                                <select id="kondisi_mobil" name="kondisi_mobil" required>
+                                    <option value="">Pilih kondisi…</option>
+                                    @foreach (\App\Models\Pengembalian::KONDISI as $nilai => $nama)
+                                        <option value="{{ $nilai }}" @selected(old('kondisi_mobil') === $nilai)>{{ $nama }}</option>
+                                    @endforeach
+                                </select>
+                                @error('kondisi_mobil')<small class="error">{{ $message }}</small>@enderror
+                            </div>
+                            <div class="field">
+                                <label for="catatan_kondisi">Catatan kondisi (opsional)</label>
+                                <textarea id="catatan_kondisi" name="catatan_kondisi" rows="2" maxlength="2000" placeholder="Mis. lecet di bumper belakang">{{ old('catatan_kondisi') }}</textarea>
+                                @error('catatan_kondisi')<small class="error">{{ $message }}</small>@enderror
+                            </div>
+                        @endif
                         @if ($next === 'dibatalkan')
                             <label for="alasan_penolakan">Alasan penolakan/pembatalan</label>
                             <textarea id="alasan_penolakan" name="alasan_penolakan" rows="2" maxlength="2000" required>{{ old('alasan_penolakan') }}</textarea>

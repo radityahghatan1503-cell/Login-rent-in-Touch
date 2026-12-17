@@ -15,7 +15,6 @@ class Pelanggan extends Model
     protected $fillable = [
         'id_tenant',
         'id_user',
-        'nik',
         'nama_lengkap',
         'telepon',
         'alamat',

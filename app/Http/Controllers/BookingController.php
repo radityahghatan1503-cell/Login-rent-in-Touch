@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -38,27 +39,39 @@ class BookingController extends Controller
             ->where('id_user', auth()->id())
             ->first();
 
+        // Sewa dengan supir: SIM pelanggan opsional. Sewa lepas kunci: SIM wajib.
+        $lepasKunci = ! $request->filled('id_supir');
+
+        $diantar = $request->input('metode_pengambilan') === Pemesanan::DIANTAR;
+
         $rules = [
+            'metode_pengambilan' => ['required', Rule::in(array_keys(Pemesanan::METODE))],
             'tanggal_mulai' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'tanggal_selesai' => ['required', 'date_format:Y-m-d', 'after_or_equal:tanggal_mulai'],
-            'lokasi_jemput' => ['nullable', 'string', 'max:255'],
+            // Diantar: alamat pengantaran wajib. Ambil di rental: diisi otomatis dengan alamat rental.
+            'lokasi_jemput' => [Rule::requiredIf($diantar), 'nullable', 'string', 'max:255'],
             'lokasi_kembali' => ['nullable', 'string', 'max:255'],
             'id_supir' => ['nullable', 'integer'],
-            'nik' => ['required', 'digits:16'],
             'nama_lengkap' => ['required', 'string', 'max:100'],
             'telepon' => ['required', 'string', 'max:20'],
             'alamat' => ['nullable', 'string', 'max:2000'],
-            'no_sim' => ['required', 'string', 'max:30'],
+            'no_sim' => [Rule::requiredIf($lepasKunci), 'nullable', 'string', 'max:30'],
             'foto_ktp' => [$pelangganLama?->foto_ktp ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            'foto_sim' => [$pelangganLama?->foto_sim ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'foto_sim' => [
+                Rule::requiredIf($lepasKunci && ! $pelangganLama?->foto_sim),
+                'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120',
+            ],
         ];
 
         $data = $request->validate($rules, [
             'tanggal_mulai.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
             'tanggal_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
-            'nik.digits' => 'NIK harus terdiri dari 16 angka.',
+            'metode_pengambilan.required' => 'Pilih metode pengambilan: ambil di rental atau diantar.',
+            'metode_pengambilan.in' => 'Metode pengambilan tidak valid.',
+            'lokasi_jemput.required' => 'Alamat pengantaran wajib diisi jika memilih diantar.',
+            'no_sim.required' => 'Nomor SIM wajib diisi untuk sewa tanpa supir (lepas kunci).',
             'foto_ktp.required' => 'Silakan unggah foto atau scan KTP.',
-            'foto_sim.required' => 'Silakan unggah foto atau scan SIM.',
+            'foto_sim.required' => 'Foto atau scan SIM wajib diunggah untuk sewa tanpa supir (lepas kunci).',
             'foto_ktp.mimes' => 'File KTP harus berupa JPG, PNG, atau PDF.',
             'foto_sim.mimes' => 'File SIM harus berupa JPG, PNG, atau PDF.',
             'foto_ktp.max' => 'Ukuran file KTP maksimal 5 MB.',
@@ -150,17 +163,23 @@ class BookingController extends Controller
                     $tarifSupir = (float) $supir->tarif_per_hari;
                 }
 
+                // Ambil di rental: lokasi jemput = alamat rental, tanpa biaya antar.
+                // Diantar: alamat dari pelanggan + biaya antar tetap milik mitra (disalin sebagai snapshot).
+                $diantar = $data['metode_pengambilan'] === Pemesanan::DIANTAR;
+                $lokasiJemput = $diantar ? $data['lokasi_jemput'] : ($unit->tenant->alamat ?: null);
+                $biayaAntar = $diantar ? (float) $unit->tenant->biaya_antar : 0.0;
+
                 $pelanggan = Pelanggan::updateOrCreate(
                     [
                         'id_tenant' => $unit->id_tenant,
                         'id_user' => auth()->id(),
                     ],
                     [
-                        'nik' => $data['nik'],
                         'nama_lengkap' => $data['nama_lengkap'],
                         'telepon' => $data['telepon'],
                         'alamat' => $data['alamat'] ?? null,
-                        'no_sim' => $data['no_sim'],
+                        // Dengan supir, SIM boleh kosong; jangan menimpa SIM lama dengan kosong.
+                        'no_sim' => $data['no_sim'] ?? $pelangganLama?->no_sim,
                         'foto_ktp' => $fileBaru['foto_ktp'] ?? $pelangganLama?->foto_ktp,
                         'foto_sim' => $fileBaru['foto_sim'] ?? $pelangganLama?->foto_sim,
                     ]
@@ -181,10 +200,13 @@ class BookingController extends Controller
                     'tanggal_pesan' => now(),
                     'tanggal_mulai' => $mulai,
                     'tanggal_selesai' => $selesai,
-                    'lokasi_jemput' => $data['lokasi_jemput'] ?? null,
+                    'metode_pengambilan' => $data['metode_pengambilan'],
+                    'lokasi_jemput' => $lokasiJemput,
                     'lokasi_kembali' => $data['lokasi_kembali'] ?? null,
+                    'biaya_antar' => $biayaAntar,
                     'lama_sewa_hari' => $lamaHari,
-                    'total_biaya' => ((float) $unit->harga_per_hari + $tarifSupir) * $lamaHari,
+                    // Biaya antar dikenakan sekali per pesanan, bukan per hari.
+                    'total_biaya' => ((float) $unit->harga_per_hari + $tarifSupir) * $lamaHari + $biayaAntar,
                     'status' => 'menunggu',
                 ]);
             });

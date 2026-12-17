@@ -9,6 +9,7 @@ use App\Http\Controllers\DokumenPelangganController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\MobilController;
 use App\Http\Controllers\PemesananMitraController;
+use App\Http\Controllers\PengaturanMitraController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\RiwayatServiceController;
 use App\Http\Controllers\SuperAdminAuthController;
@@ -77,6 +78,9 @@ Route::middleware('auth')->group(function () {
         Route::get('pemesanan', [PemesananMitraController::class, 'index'])->name('pemesanan.index');
         Route::get('pemesanan/{id}', [PemesananMitraController::class, 'show'])->whereNumber('id')->name('pemesanan.show');
         Route::get('pemesanan/{id}/dokumen/{jenis}', [DokumenPelangganController::class, 'show'])->whereNumber('id')->name('pemesanan.dokumen');
+        Route::get('pengaturan', [PengaturanMitraController::class, 'edit'])->name('pengaturan.edit');
+        Route::put('pengaturan', [PengaturanMitraController::class, 'update'])->name('pengaturan.update');
+
         Route::patch('pemesanan/{id}/status', [PemesananMitraController::class, 'status'])->whereNumber('id')->name('pemesanan.status');
     });
 

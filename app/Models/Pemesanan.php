@@ -6,6 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Pemesanan extends Model
 {
+    public const AMBIL_DI_RENTAL = 'ambil_di_rental';
+
+    public const DIANTAR = 'diantar';
+
+    /** Metode pengambilan kendaraan => label tampilan. */
+    public const METODE = [
+        self::AMBIL_DI_RENTAL => 'Ambil di rental',
+        self::DIANTAR => 'Diantar ke alamat',
+    ];
+
     protected $table = 'tb_pemesanan';
 
     protected $primaryKey = 'id_pemesanan';
@@ -24,6 +34,8 @@ class Pemesanan extends Model
         'tanggal_selesai',
         'lokasi_jemput',
         'lokasi_kembali',
+        'metode_pengambilan',
+        'biaya_antar',
         'lama_sewa_hari',
         'total_biaya',
         'status',
@@ -35,6 +47,7 @@ class Pemesanan extends Model
         'tanggal_mulai' => 'datetime',
         'tanggal_selesai' => 'datetime',
         'total_biaya' => 'float',
+        'biaya_antar' => 'float',
     ];
 
     public function tenant()
