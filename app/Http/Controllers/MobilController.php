@@ -46,6 +46,8 @@ class MobilController extends Controller
             ->orderBy('merek')->orderBy('model')
             ->paginate(10)
             ->withQueryString();
+        
+        
 
         return view('mitra.mobil.index', compact('mobil', 'status', 'cari'));
     }
